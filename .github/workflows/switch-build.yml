@@ -24,8 +24,6 @@ jobs:
 
       - name: Install Switch & Clang dependencies
         run: |
-          dkp-pacman -Syu --noconfirm
-          dkp-pacman -S --noconfirm --needed switch-sdl2 switch-ffmpeg switch-zlib switch-cmake
           apt-get update && apt-get install -y git python3 cmake ninja-build clang lld
 
       - name: Checkout this repo
@@ -66,8 +64,8 @@ jobs:
           set(CMAKE_SYSTEM_PROCESSOR aarch64)
           set(CMAKE_C_COMPILER clang)
           set(CMAKE_CXX_COMPILER clang++)
-          set(CMAKE_AR llvm-ar)
-          set(CMAKE_RANLIB llvm-ranlib)
+          set(CMAKE_AR /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar)
+          set(CMAKE_RANLIB /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ranlib)
 
           set(SWITCH_COMMON_FLAGS "--target=aarch64-none-elf --gcc-toolchain=/opt/devkitpro/devkitA64 --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -D__SWITCH__ -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include")
           set(CMAKE_C_FLAGS_INIT "\${SWITCH_COMMON_FLAGS}")
@@ -89,7 +87,7 @@ jobs:
             -B "${DEPS_DIR}/XenonRecomp/build-switch" \
             -DCMAKE_TOOLCHAIN_FILE="${DEPS_DIR}/switch-clang.cmake" \
             -DCMAKE_BUILD_TYPE=Release
-          if ! cmake --build "${DEPS_DIR}/XenonRecomp/build-switch" --target XenonUtils fmt xxhash -j$(nproc); then
+          if ! cmake --build "${DEPS_DIR}/XenonRecomp/build-switch" --target XenonUtils fmt xxhash -j$(nproc) -- -k 0; then
             echo "=== memory_mapped_file.h ==="
             cat "${DEPS_DIR}/XenonRecomp/XenonUtils/memory_mapped_file.h" || true
             exit 1
@@ -115,4 +113,4 @@ jobs:
             -DCZ_PPC_DIR="${GITHUB_WORKSPACE}/ppc_stub" \
             -DVulkan_INCLUDE_DIR="${DEPS_DIR}/Vulkan-Headers/include" \
             -DVulkan_LIBRARY="${DEPS_DIR}/XenonRecomp/build-switch/XenonUtils/libXenonUtils.a"
-          cmake --build build-switch -j$(nproc)
+          cmake --build build-switch -j$(nproc) -- -k 0
