@@ -216,6 +216,6 @@ jobs:
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
-            grep -E "fatal error:|error:|undefined reference" build.log | head -n 80
+            tail -n 100 build.log
             exit 1
           fi
