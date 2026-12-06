@@ -48,7 +48,9 @@
 #include <dlfcn.h>
 #endif
 #endif
+#if !defined(__SWITCH__)
 #include <dxcapi.h>
+#endif
 
 #include "shader_recompiler.h" // XenosRecomp's, via this TU's private include path
 #include "shader_translator.h"
@@ -776,7 +778,7 @@ static bool BuildMetaJson(bool isVs, const UcodeInfo& u,
 // tools/build_shader_spv.sh's, token for token — the probe that authorised this
 // (part 84) showed the API and the CLI produce byte-identical SPIR-V for it.
 
-static DxcCreateInstanceProc g_dxcCreate = nullptr;
+static /*DxcCreateInstanceProc*/ void* g_dxcCreate = nullptr;
 static std::string g_dxcErr;
 static std::once_flag g_dxcOnce;
 
@@ -818,7 +820,7 @@ static void LoadDxcOnce()
         HMODULE h = LoadLibraryA(c.c_str());
         if (!h)
             continue;
-        auto proc = reinterpret_cast<DxcCreateInstanceProc>(
+        auto proc = reinterpret_cast</*DxcCreateInstanceProc*/ void*>(
             reinterpret_cast<void*>(GetProcAddress(h, "DxcCreateInstance")));
 #else
 #if defined(__SWITCH__)
@@ -827,7 +829,7 @@ static void LoadDxcOnce()
         void* h = dlopen(c.c_str(), RTLD_NOW | RTLD_LOCAL);
         if (!h)
             continue;
-        auto proc = reinterpret_cast<DxcCreateInstanceProc>(dlsym(h, "DxcCreateInstance"));
+        auto proc = reinterpret_cast</*DxcCreateInstanceProc*/ void*>(dlsym(h, "DxcCreateInstance"));
 #endif
 #endif
         if (proc)

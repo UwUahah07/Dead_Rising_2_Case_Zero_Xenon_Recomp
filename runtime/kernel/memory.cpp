@@ -168,7 +168,8 @@ void Memory::Init()
     CloseHandle(section);
 #elif defined(__SWITCH__)
     virtmemLock();
-    base = static_cast<uint8_t*>(virtmemReserve(PPC_MEMORY_SIZE));
+    base = static_cast<uint8_t*>(virtmemFindAslr(PPC_MEMORY_SIZE, 0x1000));
+    if (base) virtmemAddReservation(base, PPC_MEMORY_SIZE);
     virtmemUnlock();
     if (!base) {
         fprintf(stderr, "runtime: virtmemReserve 4GB failed\n");
@@ -324,6 +325,7 @@ void Memory::Init()
         // pages are 16 KB, so there the trap covers guest 0x0000..0x3FFF. Nothing the
         // title owns lives below 0x10000, so the wider trap only catches more nulls.
         const size_t hostPage = size_t(sysconf(_SC_PAGESIZE));
+#if !defined(__SWITCH__)
         if (mprotect(base, hostPage, nullMode == 0 ? PROT_NONE : PROT_READ) != 0)
             perror("runtime: mprotect null page");
         if (hostPage != 0x1000)

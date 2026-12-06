@@ -52,12 +52,16 @@
 #include <intrin.h>
 #elif defined(__APPLE__)
 #include <sys/sysctl.h>
+#if !defined(__SWITCH__)
 #include <sys/utsname.h>
+#endif
 #else
 #if !defined(__SWITCH__)
 #include <sys/sysinfo.h>
 #endif
+#if !defined(__SWITCH__)
 #include <sys/utsname.h>
+#endif
 #include <cpuid.h>
 #include <fstream>
 #endif

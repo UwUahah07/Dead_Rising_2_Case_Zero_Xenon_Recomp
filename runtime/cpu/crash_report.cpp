@@ -46,7 +46,9 @@
 #include <process.h> // _exit
 #else
 #if !defined(__SWITCH__)
+#if !defined(__SWITCH__)
 #include <dlfcn.h>
+#endif
 #endif
 #include <signal.h> // ucontext_t; macOS refuses <ucontext.h> without _XOPEN_SOURCE
 #include <unistd.h>
@@ -271,6 +273,7 @@ void Report(int sig, const void* faultAddr, unsigned long long hostPc)
         // dladdr is not async-signal-safe, but we are exiting anyway and the register
         // dump is flushed below before anything riskier runs.
 #if !defined(__SWITCH__)
+#if !defined(__SWITCH__)
         Dl_info di{};
         if (dladdr((void*)hostPc, &di) && di.dli_fname)
             n = Append(b, int(sizeof b), n, "  = %s + 0x%llX (log-only; addr2line the RAW "
@@ -280,6 +283,7 @@ void Report(int sig, const void* faultAddr, unsigned long long hostPc)
 #endif
     }
 
+#endif
     // Flush the host side on its own: everything below reads through pointers that
     // are, by construction, suspect, and a fault inside a signal handler is immediate
     // death with no output.

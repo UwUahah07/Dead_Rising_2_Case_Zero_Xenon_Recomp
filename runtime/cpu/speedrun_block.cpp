@@ -83,6 +83,9 @@
 #if defined(__SWITCH__)
 #include <cstdlib>
 #else
+#if defined(__SWITCH__)
+#include <cstdlib>
+#else
 #include <sys/mman.h>
 #ifndef MAP_FIXED_NOREPLACE
 // Linux 4.17 / glibc 2.28. Declared here so an older build host still compiles; on a
@@ -276,6 +279,9 @@ void SpeedrunBlock_Init()
 #if defined(__SWITCH__)
     p = std::aligned_alloc(4096, 4096);
 #else
+#if defined(__SWITCH__)
+    p = std::aligned_alloc(4096, 4096);
+#else
     p = mmap(reinterpret_cast<void*>(CZ_SPEEDRUN_BLOCK_ADDRESS), 4096,
              PROT_READ | PROT_WRITE,
              MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
@@ -288,6 +294,7 @@ void SpeedrunBlock_Init()
         if (p == MAP_FAILED)
             p = nullptr;
     }
+#endif
 #endif
 #endif
     if (!p)
