@@ -288,8 +288,6 @@ void SpeedrunBlock_Init()
     }
 #endif
     if (!p)
-        p = VirtualAlloc(nullptr, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-    if (!p)
     {
         fprintf(stderr, "[speedrun] could not map the status block — the load-remover "
                         "interface is unavailable this run (CZ_SPEEDRUN_BLOCK=0 to "

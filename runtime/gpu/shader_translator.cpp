@@ -974,7 +974,7 @@ static bool CompileSpirv(const std::string& hlsl, bool isVs, uint32_t tag,
     return true;
 }
 #else
-static bool CompileHlslToSpv(const std::string&, const char*, std::vector<uint32_t>&, std::string& err) { err = "DXC unavailable on Switch"; return false; }
+static bool CompileSpirv(const std::string&, bool, uint32_t, std::vector<uint8_t>&, std::string& err) { err = "DXC unavailable on Switch"; return false; }
 #endif
 
 

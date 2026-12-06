@@ -134,6 +134,8 @@ std::string CpuBrand()
     size_t n = sizeof brand - 1;
     if (sysctlbyname("machdep.cpu.brand_string", brand, &n, nullptr, 0) != 0)
         return "unknown";
+#elif defined(__SWITCH__)
+    return "ARM Cortex-A57 (Nintendo Switch)";
 #else
     unsigned a, b, c, d;
     for (unsigned i = 0; i < 3; i++)
