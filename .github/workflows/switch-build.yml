@@ -186,8 +186,7 @@ jobs:
 
       - name: Generate stub PPC tree
         run: |
-          python3 tools/gen_stub_ppc.py --out "${GITHUB_WORKSPACE}/ppc_stub" || \
-          python3 tools/gen_stub_ppc.py "${GITHUB_WORKSPACE}/ppc_stub"
+          python3 tools/gen_stub_ppc.py --out "${GITHUB_WORKSPACE}/ppc_stub" --xenon "../deps/XenonRecomp"
 
       - name: Configure and build runtime (probe)
         run: |
