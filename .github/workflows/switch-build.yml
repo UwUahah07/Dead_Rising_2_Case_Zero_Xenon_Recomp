@@ -27,7 +27,7 @@ jobs:
           apt-get update && apt-get install -y git python3 cmake ninja-build wget gnupg
           wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key > /etc/apt/trusted.gpg.d/apt.llvm.org.asc
           echo "deb http://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-18 main" > /etc/apt/sources.list.d/llvm.list
-          apt-get update && apt-get install -y clang-18 lld-18
+          apt-get update && apt-get install -y clang-18 lld-18 && ln -sf /usr/bin/clang-18 /usr/bin/clang && ln -sf /usr/bin/clang++-18 /usr/bin/clang++
 
       - name: Checkout this repo
         uses: actions/checkout@v4
