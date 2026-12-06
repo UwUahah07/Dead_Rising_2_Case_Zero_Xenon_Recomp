@@ -27,7 +27,7 @@ jobs:
           dkp-pacman -Syu --noconfirm
           dkp-pacman -S --noconfirm --needed \
             switch-sdl2 switch-ffmpeg switch-zlib switch-cmake \
-            git python3 cmake ninja
+            && apt-get update && apt-get install -y && apt-get update && apt-get install -y git python3 cmake ninja-build-build
 
       - name: Checkout this repo
         uses: actions/checkout@v4
