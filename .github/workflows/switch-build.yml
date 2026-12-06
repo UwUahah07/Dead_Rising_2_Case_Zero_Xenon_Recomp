@@ -69,7 +69,7 @@ jobs:
           set(CMAKE_AR llvm-ar)
           set(CMAKE_RANLIB llvm-ranlib)
 
-          set(SWITCH_COMMON_FLAGS "--target=aarch64-none-elf --gcc-toolchain=/opt/devkitpro/devkitA64 --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf -march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIC -ftls-model=local-exec -D__SWITCH__ -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include")
+          set(SWITCH_COMMON_FLAGS "--target=aarch64-none-elf --gcc-toolchain=/opt/devkitpro/devkitA64 --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -D__SWITCH__ -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include")
           set(CMAKE_C_FLAGS_INIT "\${SWITCH_COMMON_FLAGS}")
           set(CMAKE_CXX_FLAGS_INIT "\${SWITCH_COMMON_FLAGS} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER}/aarch64-none-elf")
 
