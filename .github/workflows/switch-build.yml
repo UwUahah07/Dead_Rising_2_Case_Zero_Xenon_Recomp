@@ -212,7 +212,9 @@ jobs:
             -DVulkan_LIBRARY="${DEPS_DIR}/XenonRecomp/build-switch/XenonUtils/libXenonUtils.a" \
             -DCZ_FFMPEG_PREFIX=/opt/devkitpro/portlibs/switch \
             -DCZ_SDL2_PREFIX=/opt/devkitpro/portlibs/switch \
-            -DCZ_XLIVE_OVERLAY=OFF
+            -DCZ_XLIVE_OVERLAY=OFF \
+            -DCMAKE_DL_LIBS="" \
+            -DCZ_SPLIT_DEBUG=OFF
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
