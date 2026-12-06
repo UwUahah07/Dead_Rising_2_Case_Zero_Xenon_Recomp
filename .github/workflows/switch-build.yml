@@ -183,6 +183,7 @@ jobs:
       - name: Build XenonUtils for Switch
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
+          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
           cmake -G Ninja \
             -S "${DEPS_DIR}/XenonRecomp" \
             -B "${DEPS_DIR}/XenonRecomp/build-switch" \
@@ -198,6 +199,7 @@ jobs:
         shell: bash
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
+          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
           cmake -G Ninja \
             -S runtime \
             -B build-switch \

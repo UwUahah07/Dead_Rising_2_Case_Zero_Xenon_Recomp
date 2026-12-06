@@ -479,7 +479,9 @@ else()
         PROPERTIES COMPILE_OPTIONS "-fms-extensions")
 endif()
 # dlopen for the DXC library (a no-op string on Windows, where LoadLibrary is used).
-target_link_libraries(cz_runtime PRIVATE ${CMAKE_DL_LIBS})
+if(NOT CMAKE_C_FLAGS MATCHES "__SWITCH__")
+    target_link_libraries(cz_runtime PRIVATE ${CMAKE_DL_LIBS})
+endif()
 
 # libxlive. REQUIRED at configure time for the same reason SDL2, Vulkan and
 # ffmpeg are: kernel/xlive_glue.cpp is unconditionally in the build, so a
