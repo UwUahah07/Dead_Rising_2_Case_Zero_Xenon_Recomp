@@ -52,16 +52,12 @@
 #include <intrin.h>
 #elif defined(__APPLE__)
 #include <sys/sysctl.h>
-#if !defined(__SWITCH__)
 #include <sys/utsname.h>
-#endif
+#elif defined(__SWITCH__)
+#include <fstream>
 #else
-#if !defined(__SWITCH__)
 #include <sys/sysinfo.h>
-#endif
-#if !defined(__SWITCH__)
 #include <sys/utsname.h>
-#endif
 #include <cpuid.h>
 #include <fstream>
 #endif
@@ -193,12 +189,11 @@ std::string OsName()
     char ver[64] = "";
     size_t n = sizeof ver;
     sysctlbyname("kern.osproductversion", ver, &n, nullptr, 0);
-#if defined(__SWITCH__)
-    return "Horizon OS (Switch)";
-#else
     utsname u{};
     uname(&u);
     return std::string("macOS ") + ver + " (Darwin " + u.release + ")";
+#elif defined(__SWITCH__)
+    return "Horizon OS (Switch)";
 #else
     std::string pretty;
     std::ifstream f("/etc/os-release");
@@ -210,15 +205,11 @@ std::string OsName()
             if (pretty.size() >= 2 && pretty.front() == '"')
                 pretty = pretty.substr(1, pretty.size() - 2);
         }
-#if defined(__SWITCH__)
-    return "Horizon OS (Switch)";
-#else
     utsname u{};
     uname(&u);
     if (pretty.empty())
         pretty = u.sysname;
     return pretty + " (" + u.release + ")";
-#endif
 #endif
 }
 
@@ -235,15 +226,11 @@ uint64_t RamMb()
     if (sysctlbyname("hw.memsize", &bytes, &n, nullptr, 0) != 0)
         return 0;
     return bytes / (1024 * 1024);
-#else
-#if defined(__SWITCH__)
-    if (true)
 #elif defined(__SWITCH__)
     return 4096;
 #else
     struct sysinfo si{};
     if (sysinfo(&si) != 0)
-#endif
         return 0;
     return uint64_t(si.totalram) * si.mem_unit / (1024 * 1024);
 #endif

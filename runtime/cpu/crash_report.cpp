@@ -50,9 +50,7 @@ extern "C" void CzDumpGuestBacktrace(const char*) {}
 #include <process.h> // _exit
 #else
 #if !defined(__SWITCH__)
-#if !defined(__SWITCH__)
 #include <dlfcn.h>
-#endif
 #endif
 #include <signal.h> // ucontext_t; macOS refuses <ucontext.h> without _XOPEN_SOURCE
 #include <unistd.h>
@@ -277,7 +275,6 @@ void Report(int sig, const void* faultAddr, unsigned long long hostPc)
         // dladdr is not async-signal-safe, but we are exiting anyway and the register
         // dump is flushed below before anything riskier runs.
 #if !defined(__SWITCH__)
-#if !defined(__SWITCH__)
         Dl_info di{};
         if (dladdr((void*)hostPc, &di) && di.dli_fname)
             n = Append(b, int(sizeof b), n, "  = %s + 0x%llX (log-only; addr2line the RAW "
@@ -285,9 +282,9 @@ void Report(int sig, const void* faultAddr, unsigned long long hostPc)
                           di.dli_fname, hostPc - (unsigned long long)(uintptr_t)di.dli_fbase,
                           di.dli_sname ? " in " : "", di.dli_sname ? di.dli_sname : "");
 #endif
+#endif
     }
 
-#endif
     // Flush the host side on its own: everything below reads through pointers that
     // are, by construction, suspect, and a fault inside a signal handler is immediate
     // death with no output.
@@ -575,5 +572,4 @@ extern "C" void CzDumpGuestBacktrace(const char* label)
     n += FormatGuestBacktrace(b + n, int(sizeof b) - n, ctx, "[stall]");
     Emit(b, n);
 }
-
 #endif // !__SWITCH__

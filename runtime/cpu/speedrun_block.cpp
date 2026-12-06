@@ -79,12 +79,6 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#else
-#if defined(__SWITCH__)
-#include <cstdlib>
-#else
-#if defined(__SWITCH__)
-#include <cstdlib>
 #elif defined(__SWITCH__)
 #include <cstdlib>
 #else
@@ -277,12 +271,6 @@ void SpeedrunBlock_Init()
                      MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     if (!p)
         p = VirtualAlloc(nullptr, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-#else
-#if defined(__SWITCH__)
-    p = std::aligned_alloc(4096, 4096);
-#else
-#if defined(__SWITCH__)
-    p = std::aligned_alloc(4096, 4096);
 #elif defined(__SWITCH__)
     p = std::aligned_alloc(4096, 4096);
 #else
@@ -299,8 +287,8 @@ void SpeedrunBlock_Init()
             p = nullptr;
     }
 #endif
-#endif
-#endif
+    if (!p)
+        p = VirtualAlloc(nullptr, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     if (!p)
     {
         fprintf(stderr, "[speedrun] could not map the status block — the load-remover "
