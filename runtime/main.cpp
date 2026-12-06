@@ -37,7 +37,7 @@
 // WIN32_LEAN_AND_MEAN + the SDL/renderer macro set under clang-cl; the one prototype is
 // declared here instead (MMRESULT is UINT).
 extern "C" unsigned int __stdcall timeBeginPeriod(unsigned int uPeriod);
-#elif !defined(__APPLE__)
+#elif !defined(__APPLE__) && !defined(__SWITCH__)
 #include <gnu/libc-version.h>
 #include <sys/utsname.h>
 #endif
@@ -232,10 +232,12 @@ bool RunDiag()
     fprintf(stderr, "%s os: macOS\n", T);
 #else
     {
+#if !defined(__SWITCH__)
         struct utsname u{};
         uname(&u);
         fprintf(stderr, "%s os: %s %s %s; glibc %s\n", T, u.sysname, u.release, u.machine,
                 gnu_get_libc_version());
+#endif
         std::ifstream osr("/etc/os-release");
         std::string line;
         while (osr && std::getline(osr, line))

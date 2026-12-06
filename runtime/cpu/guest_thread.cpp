@@ -34,7 +34,11 @@ static int HostTid()
     pthread_threadid_np(nullptr, &id);
     return int(id);
 #else
+#if defined(__SWITCH__)
+    return int(uintptr_t(pthread_self()));
+#else
     return int(gettid());   // win_compat.h supplies the Windows spelling
+#endif
 #endif
 }
 #include "thread_budget.h"
@@ -135,7 +139,7 @@ bool GuestThread::BindHostName(uint32_t threadId, const char* name)
         g_hostThreadByName.emplace(name, h);
         g_tidByName.emplace(name, threadId);
     }
-#if !defined(_WIN32) && !defined(__APPLE__)
+#if !defined(_WIN32) && !defined(__APPLE__) && !defined(__SWITCH__)
     char shortName[16]; // the kernel keeps 15 characters
     snprintf(shortName, sizeof shortName, "%s", name);
     return pthread_setname_np(h, shortName) == 0;
@@ -193,7 +197,7 @@ static const char* CurrentThreadComm()
     static thread_local char comm[20] = {0};
     if (!comm[0])
     {
-#if !defined(_WIN32) && !defined(__APPLE__)
+#if !defined(_WIN32) && !defined(__APPLE__) && !defined(__SWITCH__)
         if (pthread_getname_np(pthread_self(), comm, sizeof comm) != 0 || !comm[0])
 #endif
             snprintf(comm, sizeof comm, "?");

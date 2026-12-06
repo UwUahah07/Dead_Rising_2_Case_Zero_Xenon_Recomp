@@ -54,7 +54,9 @@
 #include <sys/sysctl.h>
 #include <sys/utsname.h>
 #else
+#if !defined(__SWITCH__)
 #include <sys/sysinfo.h>
+#endif
 #include <sys/utsname.h>
 #include <cpuid.h>
 #include <fstream>
@@ -223,8 +225,12 @@ uint64_t RamMb()
         return 0;
     return bytes / (1024 * 1024);
 #else
+#if defined(__SWITCH__)
+    if (true)
+#else
     struct sysinfo si{};
     if (sysinfo(&si) != 0)
+#endif
         return 0;
     return uint64_t(si.totalram) * si.mem_unit / (1024 * 1024);
 #endif

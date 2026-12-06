@@ -44,7 +44,9 @@
 #include <unknwn.h>
 #include <objidl.h>
 #else
+#if !defined(__SWITCH__)
 #include <dlfcn.h>
+#endif
 #endif
 #include <dxcapi.h>
 
@@ -819,10 +821,14 @@ static void LoadDxcOnce()
         auto proc = reinterpret_cast<DxcCreateInstanceProc>(
             reinterpret_cast<void*>(GetProcAddress(h, "DxcCreateInstance")));
 #else
+#if defined(__SWITCH__)
+        return nullptr;
+#else
         void* h = dlopen(c.c_str(), RTLD_NOW | RTLD_LOCAL);
         if (!h)
             continue;
         auto proc = reinterpret_cast<DxcCreateInstanceProc>(dlsym(h, "DxcCreateInstance"));
+#endif
 #endif
         if (proc)
         {

@@ -80,6 +80,9 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #else
+#if defined(__SWITCH__)
+#include <cstdlib>
+#else
 #include <sys/mman.h>
 #ifndef MAP_FIXED_NOREPLACE
 // Linux 4.17 / glibc 2.28. Declared here so an older build host still compiles; on a
@@ -270,6 +273,9 @@ void SpeedrunBlock_Init()
     if (!p)
         p = VirtualAlloc(nullptr, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
 #else
+#if defined(__SWITCH__)
+    p = std::aligned_alloc(4096, 4096);
+#else
     p = mmap(reinterpret_cast<void*>(CZ_SPEEDRUN_BLOCK_ADDRESS), 4096,
              PROT_READ | PROT_WRITE,
              MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
@@ -282,6 +288,7 @@ void SpeedrunBlock_Init()
         if (p == MAP_FAILED)
             p = nullptr;
     }
+#endif
 #endif
     if (!p)
     {

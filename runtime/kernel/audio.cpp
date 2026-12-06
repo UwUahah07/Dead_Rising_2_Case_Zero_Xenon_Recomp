@@ -1130,7 +1130,9 @@ void XmaDecodeThread()
     // Named so a per-thread CPU table (tools/part107_standin_probe.sh, top -H) can
     // say what this thread costs — the part-107 probe listed 48 unnamed tids.
 #if !defined(_WIN32) && !defined(__APPLE__)
+#if !defined(__SWITCH__)
     pthread_setname_np(pthread_self(), "cz-xma-decode");
+#endif
 #endif
     XmaSubstLoad();          // audio mods: game_mods/dr2kit_audio/, if deployed
     uint64_t tick = 0;
@@ -1237,7 +1239,9 @@ void XmaDecodeThread()
 void RenderDriverPump()
 {
 #if !defined(_WIN32) && !defined(__APPLE__)
+#if !defined(__SWITCH__)
     pthread_setname_np(pthread_self(), "cz-audio-pump");
+#endif
 #endif
     // CPU 4. Arbitrary and labelled as such: nothing in either capture says which
     // hardware thread the 360 routes the audio driver to, and unlike the graphics

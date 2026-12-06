@@ -12,7 +12,12 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #else
+#if defined(__SWITCH__)
+#include <switch.h>
+#include <cstdlib>
+#else
 #include <sys/mman.h>
+#endif
 #include <unistd.h>
 #if defined(__APPLE__)
 #include <fcntl.h>
@@ -161,6 +166,26 @@ void Memory::Init()
     }
     // The views hold their own reference; closing the handle does not unmap them.
     CloseHandle(section);
+#elif defined(__SWITCH__)
+    virtmemLock();
+    base = static_cast<uint8_t*>(virtmemReserve(PPC_MEMORY_SIZE));
+    virtmemUnlock();
+    if (!base) {
+        fprintf(stderr, "runtime: virtmemReserve 4GB failed\n");
+        abort();
+    }
+    void* physBacking = std::aligned_alloc(0x1000, kPhysSize);
+    if (!physBacking) {
+        fprintf(stderr, "runtime: aligned_alloc 512MB physical memory failed\n");
+        abort();
+    }
+    for (size_t viewBase : kPhysicalViews) {
+        Result rc = svcMapMemory(base + viewBase, physBacking, kPhysSize);
+        if (R_FAILED(rc)) {
+            fprintf(stderr, "runtime: svcMapMemory at %08zX failed (0x%x)\n", viewBase, rc);
+            abort();
+        }
+    }
 #else
     // MAP_NORESERVE: pages commit on first touch, so the 4 GB reservation is cheap.
     base = static_cast<uint8_t*>(mmap(nullptr, PPC_MEMORY_SIZE, PROT_READ | PROT_WRITE,
@@ -218,7 +243,7 @@ void Memory::Init()
         VirtualAlloc2(GetCurrentProcess(), base + kPhysicalViews[1], kPhysSize,
                       MEM_RESERVE | MEM_COMMIT | MEM_REPLACE_PLACEHOLDER,
                       PAGE_READWRITE, nullptr, 0);
-#else
+#elif !defined(__SWITCH__)
         mmap(base + kPhysicalViews[1], kPhysSize, PROT_READ | PROT_WRITE,
              MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED | MAP_NORESERVE, -1, 0);
 #endif

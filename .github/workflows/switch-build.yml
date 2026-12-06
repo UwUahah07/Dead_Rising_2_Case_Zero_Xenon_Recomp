@@ -55,6 +55,7 @@ jobs:
           cd XenonLive
           git checkout 134d49b
           git submodule update --init --recursive
+          python3 -c 'p="client/src/punch.cpp"; t=open(p).read().replace("#include <ifaddrs.h>", "#if !defined(__SWITCH__)\n#include <ifaddrs.h>\n#endif").replace("struct ifaddrs*", "#if !defined(__SWITCH__)\n    struct ifaddrs*"); open(p,"w").write(t)'
           cd ..
 
           git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers
@@ -70,7 +71,7 @@ jobs:
           set(CMAKE_AR /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar)
           set(CMAKE_RANLIB /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ranlib)
 
-          set(SWITCH_COMMON_FLAGS "--target=aarch64-none-elf --gcc-toolchain=/opt/devkitpro/devkitA64 --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -D__SWITCH__ -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include")
+          set(SWITCH_COMMON_FLAGS "--target=aarch64-none-elf --gcc-toolchain=/opt/devkitpro/devkitA64 --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -D__SWITCH__ -DCLOCK_THREAD_CPUTIME_ID=CLOCK_MONOTONIC -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include")
           set(CMAKE_C_FLAGS_INIT "\${SWITCH_COMMON_FLAGS}")
           set(CMAKE_CXX_FLAGS_INIT "\${SWITCH_COMMON_FLAGS} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER}/aarch64-none-elf")
 
