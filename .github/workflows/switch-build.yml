@@ -41,17 +41,20 @@ jobs:
           cd XenonRecomp
           git checkout ddd128bcca99fe8bfbb99bea583c972351fa6ace
           git am "${GITHUB_WORKSPACE}/patches/XenonRecomp/"*.patch
+          git submodule update --init --recursive
           cd ..
 
           git clone https://github.com/hedge-dev/XenosRecomp
           cd XenosRecomp
           git checkout 990d03b28a27b50277ee5d8d942e1c5f873869d1
           git am "${GITHUB_WORKSPACE}/patches/XenosRecomp/"*.patch
+          git submodule update --init --recursive
           cd ..
 
           git clone https://github.com/wivi514/XenonLive
           cd XenonLive
           git checkout 134d49b
+          git submodule update --init --recursive
           cd ..
 
           git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers
