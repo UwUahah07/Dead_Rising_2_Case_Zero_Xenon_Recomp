@@ -45,7 +45,9 @@
 #include <objidl.h>
 #else
 #if !defined(__SWITCH__)
+#if !defined(__SWITCH__)
 #include <dlfcn.h>
+#endif
 #endif
 #endif
 #if !defined(__SWITCH__)
@@ -968,6 +970,10 @@ static bool CompileSpirv(const std::string& hlsl, bool isVs, uint32_t tag,
     object->Release();
     return true;
 }
+#else
+static bool CompileHlslToSpv(const std::string&, const char*, std::vector<uint32_t>&, std::string& err) { err = "DXC unavailable on Switch"; return false; }
+#endif
+
 
 // ---------------------------------------------------------------------------
 // The pipeline, end to end.

@@ -85,6 +85,8 @@
 #else
 #if defined(__SWITCH__)
 #include <cstdlib>
+#elif defined(__SWITCH__)
+#include <cstdlib>
 #else
 #include <sys/mman.h>
 #ifndef MAP_FIXED_NOREPLACE
@@ -280,6 +282,8 @@ void SpeedrunBlock_Init()
     p = std::aligned_alloc(4096, 4096);
 #else
 #if defined(__SWITCH__)
+    p = std::aligned_alloc(4096, 4096);
+#elif defined(__SWITCH__)
     p = std::aligned_alloc(4096, 4096);
 #else
     p = mmap(reinterpret_cast<void*>(CZ_SPEEDRUN_BLOCK_ADDRESS), 4096,

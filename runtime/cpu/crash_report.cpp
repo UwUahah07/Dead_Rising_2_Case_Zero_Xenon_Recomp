@@ -32,6 +32,10 @@
 // gone off the rails must be distinguishable from a genuinely short stack, or an
 // unmarked bad walk reads as merely uninformative and quietly wastes the capture.
 #include "crash_report.h"
+#if defined(__SWITCH__)
+extern "C" void CzInstallCrashReporter() {}
+extern "C" void CzDumpGuestBacktrace(const char*) {}
+#else
 #include "../host/log_file.h"
 
 #include <atomic>
@@ -571,3 +575,5 @@ extern "C" void CzDumpGuestBacktrace(const char* label)
     n += FormatGuestBacktrace(b + n, int(sizeof b) - n, ctx, "[stall]");
     Emit(b, n);
 }
+
+#endif // !__SWITCH__

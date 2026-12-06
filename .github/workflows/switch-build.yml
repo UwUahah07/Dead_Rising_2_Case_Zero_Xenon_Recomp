@@ -55,7 +55,20 @@ jobs:
           cd XenonLive
           git checkout 134d49b
           git submodule update --init --recursive
-          python3 -c 'p="client/src/punch.cpp"; t=open(p).read().replace("#include <ifaddrs.h>", "#if !defined(__SWITCH__)\n#include <ifaddrs.h>\n#endif").replace("struct ifaddrs*", "#if !defined(__SWITCH__)\n    struct ifaddrs*"); open(p,"w").write(t)'
+          python3 - << 'PUNCH'
+          p = "client/src/punch.cpp"
+          t = open(p).read()
+          t = t.replace("#include <ifaddrs.h>", "#if !defined(__SWITCH__)
+#include <ifaddrs.h>
+#endif")
+          t = t.replace("ifaddrs* list = nullptr;", "#if defined(__SWITCH__)
+    return;
+#else
+    ifaddrs* list = nullptr;")
+          t = t.replace("::freeifaddrs(list);", "::freeifaddrs(list);
+#endif")
+          open(p, "w").write(t)
+          PUNCH
           cd ..
 
           git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers

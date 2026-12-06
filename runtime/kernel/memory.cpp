@@ -332,6 +332,7 @@ void Memory::Init()
             fprintf(stderr, "[mem] host page is %zu bytes: the null trap covers guest "
                             "0..%zX\n", hostPage, hostPage - 1);
 #endif
+#endif
     }
     fprintf(stderr, "[mem] guest page 0 is %s\n",
             nullMode == 0   ? "no access (any null access faults)"
