@@ -1,0 +1,94 @@
+name: Switch Build (WIP)
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build-switch:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+
+    steps:
+      - name: Configure git & devkitPro env
+        run: |
+          git config --global --add safe.directory '*'
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.com"
+          echo "DEVKITPRO=/opt/devkitpro" >> $GITHUB_ENV
+          echo "DEVKITA64=/opt/devkitpro/devkitA64" >> $GITHUB_ENV
+          echo "/opt/devkitpro/tools/bin" >> $GITHUB_PATH
+          echo "/opt/devkitpro/devkitA64/bin" >> $GITHUB_PATH
+
+      - name: Install Switch dependencies
+        run: |
+          dkp-pacman -Syu --noconfirm
+          dkp-pacman -S --noconfirm --needed \
+            switch-sdl2 switch-ffmpeg switch-zlib switch-cmake \
+            git python3 cmake ninja
+
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+
+      - name: Clone and patch dependencies
+        run: |
+          mkdir -p ../deps
+          cd ../deps
+
+          git clone https://github.com/hedge-dev/XenonRecomp
+          cd XenonRecomp
+          git checkout ddd128bcca99fe8bfbb99bea583c972351fa6ace
+          git am "${GITHUB_WORKSPACE}/patches/XenonRecomp/"*.patch
+          cd ..
+
+          git clone https://github.com/hedge-dev/XenosRecomp
+          cd XenosRecomp
+          git checkout 990d03b28a27b50277ee5d8d942e1c5f873869d1
+          git am "${GITHUB_WORKSPACE}/patches/XenosRecomp/"*.patch
+          cd ..
+
+          git clone https://github.com/wivi514/XenonLive
+          cd XenonLive
+          git checkout 134d49b
+          cd ..
+
+          git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers
+
+      - name: Build XenonUtils for Switch
+        run: |
+          DEPS_DIR="$(cd ../deps && pwd)"
+          aarch64-none-elf-cmake \
+            -S "${DEPS_DIR}/XenonRecomp" \
+            -B "${DEPS_DIR}/XenonRecomp/build-switch" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DXENON_RECOMP_BUILD_TOOL=OFF || \
+          aarch64-none-elf-cmake \
+            -S "${DEPS_DIR}/XenonRecomp" \
+            -B "${DEPS_DIR}/XenonRecomp/build-switch" \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build "${DEPS_DIR}/XenonRecomp/build-switch" --target XenonUtils fmt xxhash -j$(nproc)
+
+      - name: Generate stub PPC tree
+        run: |
+          python3 tools/gen_stub_ppc.py --out "${GITHUB_WORKSPACE}/ppc_stub" || \
+          python3 tools/gen_stub_ppc.py "${GITHUB_WORKSPACE}/ppc_stub"
+
+      - name: Configure and build runtime (probe)
+        run: |
+          DEPS_DIR="$(cd ../deps && pwd)"
+          aarch64-none-elf-cmake \
+            -S runtime \
+            -B build-switch \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_COMPILER=/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ \
+            -DCMAKE_C_COMPILER=/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc \
+            -DXENON_ROOT="${DEPS_DIR}/XenonRecomp" \
+            -DXENON_BUILD="${DEPS_DIR}/XenonRecomp/build-switch" \
+            -DXENOS_ROOT="${DEPS_DIR}/XenosRecomp" \
+            -DXLIVE_ROOT="${DEPS_DIR}/XenonLive" \
+            -DCZ_PPC_DIR="${GITHUB_WORKSPACE}/ppc_stub" \
+            -DVulkan_INCLUDE_DIR="${DEPS_DIR}/Vulkan-Headers/include" \
+            -DVulkan_LIBRARY="${DEPS_DIR}/XenonRecomp/build-switch/XenonUtils/libXenonUtils.a"
+          cmake --build build-switch -j$(nproc)
