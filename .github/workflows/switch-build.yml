@@ -168,6 +168,10 @@ jobs:
           set(CMAKE_C_FLAGS_INIT "\${SWITCH_COMMON_FLAGS}")
           set(CMAKE_CXX_FLAGS_INIT "\${SWITCH_COMMON_FLAGS} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER}/aarch64-none-elf")
 
+          set(CMAKE_DL_LIBS "")
+          set(CMAKE_CXX_LINK_EXECUTABLE "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> -lnx")
+          set(CMAKE_C_LINK_EXECUTABLE "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> -lnx")
+
           set(CMAKE_FIND_ROOT_PATH /opt/devkitpro/portlibs/switch /opt/devkitpro/libnx /opt/devkitpro/devkitA64/aarch64-none-elf)
           set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
           set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
@@ -212,6 +216,6 @@ jobs:
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
-            grep -E "fatal error:|error:" build.log | head -n 80
+            grep -E "fatal error:|error:|undefined reference" build.log | head -n 80
             exit 1
           fi
