@@ -225,7 +225,9 @@ jobs:
             grep "undefined reference" build.log | sed "s/.*undefined reference to /undef: /" | sort -u | head -n 60 || true
             exit 1
           fi
+          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-strip build-switch/cz_runtime
           elf2nro build-switch/cz_runtime build-switch/cz_runtime_stub.nro
+          ls -lh build-switch/cz_runtime_stub.nro
 
       - name: Upload stub NRO
         uses: actions/upload-artifact@v4

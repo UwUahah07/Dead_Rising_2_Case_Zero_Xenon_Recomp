@@ -370,11 +370,12 @@ int main(int argc, char** argv)
 #if defined(__SWITCH__)
     mkdir("sdmc:/switch", 0777);
     mkdir("sdmc:/switch/casezero", 0777);
-    freopen("sdmc:/switch/casezero/switch_boot.log", "w", stdout);
-    freopen("sdmc:/switch/casezero/switch_boot.log", "w", stderr);
-    setvbuf(stdout, nullptr, _IONBF, 0);
+    if (FILE* f = fopen("sdmc:/switch/casezero/switch_boot.log", "w")) {
+        fprintf(f, "[switch] main() entered, argc=%d\n", argc);
+        fclose(f);
+    }
+    freopen("sdmc:/switch/casezero/switch_boot.log", "a", stderr);
     setvbuf(stderr, nullptr, _IONBF, 0);
-    fprintf(stderr, "[switch] cz_runtime_stub starting (argc=%d)...\n", argc);
     atexit([]() { fprintf(stderr, "[switch] exiting...\n"); fflush(stderr); });
 #endif
     ConsumeOptionFlags(argc, argv);
