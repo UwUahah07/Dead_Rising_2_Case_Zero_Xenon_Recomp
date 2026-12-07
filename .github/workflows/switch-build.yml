@@ -221,6 +221,6 @@ jobs:
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
-            grep -E "cannot find|undefined reference|multiple definition" build.log | sed "s/.*undefined reference to /undef: /" | sort -u | head -n 60 || true
+            tail -n 40 build.log
             exit 1
           fi
