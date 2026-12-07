@@ -42,6 +42,9 @@ extern "C" unsigned int __stdcall timeBeginPeriod(unsigned int uPeriod);
 #include <sys/utsname.h>
 #endif
 
+#if defined(__SWITCH__)
+#include <sys/stat.h>
+#endif
 #include <image.h> // XenonUtils: Image::ParseImage (devkit-key + LZX; see gotchas 15/16)
 
 #include "cpu/thread_budget.h"
@@ -364,6 +367,16 @@ static void ReportOptionFlags()
 
 int main(int argc, char** argv)
 {
+#if defined(__SWITCH__)
+    mkdir("sdmc:/switch", 0777);
+    mkdir("sdmc:/switch/casezero", 0777);
+    freopen("sdmc:/switch/casezero/switch_boot.log", "w", stdout);
+    freopen("sdmc:/switch/casezero/switch_boot.log", "w", stderr);
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    setvbuf(stderr, nullptr, _IONBF, 0);
+    fprintf(stderr, "[switch] cz_runtime_stub starting (argc=%d)...\n", argc);
+    atexit([]() { fprintf(stderr, "[switch] exiting...\n"); fflush(stderr); });
+#endif
     ConsumeOptionFlags(argc, argv);
 
     if (argc > 1 && strcmp(argv[1], "--smoke") == 0)
