@@ -221,6 +221,6 @@ jobs:
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
-            tail -n 40 build.log
+            grep -A 15 "FAILED:" build.log | head -n 60
             exit 1
           fi
