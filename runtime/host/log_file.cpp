@@ -274,6 +274,9 @@ bool Begin(const std::filesystem::path& dir, const char* name)
 #if defined(_WIN32)
     if (_pipe(fds, 65536, _O_BINARY | _O_NOINHERIT) != 0)
 #else
+#if defined(__SWITCH__)
+    return;
+#else
     if (pipe(fds) != 0)
 #endif
     {

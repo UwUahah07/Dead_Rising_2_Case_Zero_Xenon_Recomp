@@ -324,7 +324,15 @@ void Memory::Init()
         // The HOST page decides the granularity, not the guest's 4 KB: Apple Silicon's
         // pages are 16 KB, so there the trap covers guest 0x0000..0x3FFF. Nothing the
         // title owns lives below 0x10000, so the wider trap only catches more nulls.
+#if defined(__SWITCH__)
+        const size_t hostPage = 0x1000;
+#else
+#if defined(__SWITCH__)
+        const size_t hostPage = 0x1000;
+#else
         const size_t hostPage = size_t(sysconf(_SC_PAGESIZE));
+#endif
+#endif
 #if !defined(__SWITCH__)
         if (mprotect(base, hostPage, nullMode == 0 ? PROT_NONE : PROT_READ) != 0)
             perror("runtime: mprotect null page");

@@ -9,7 +9,7 @@ jobs:
   build-switch:
     runs-on: ubuntu-latest
     container:
-      image: devkitpro/devkita64:latest
+      image: ghcr.io/danfromtico/switch-dev:latest
 
     steps:
       - name: Configure git & devkitPro env
@@ -210,14 +210,14 @@ jobs:
             -DXENOS_ROOT="${DEPS_DIR}/XenosRecomp" \
             -DXLIVE_ROOT="${DEPS_DIR}/XenonLive" \
             -DCZ_PPC_DIR="${GITHUB_WORKSPACE}/ppc_stub" \
-            -DVulkan_INCLUDE_DIR="${DEPS_DIR}/Vulkan-Headers/include" \
-            -DVulkan_LIBRARY="${DEPS_DIR}/XenonRecomp/build-switch/XenonUtils/libXenonUtils.a" \
+            -DVulkan_INCLUDE_DIR=/opt/devkitpro/portlibs/switch/include \
+            -DVulkan_LIBRARY=/opt/devkitpro/portlibs/switch/lib/libvulkan.a \
             -DCZ_FFMPEG_PREFIX=/opt/devkitpro/portlibs/switch \
             -DCZ_SDL2_PREFIX=/opt/devkitpro/portlibs/switch \
             -DCZ_XLIVE_OVERLAY=OFF \
             -DCMAKE_DL_LIBS="" \
             -DCZ_SPLIT_DEBUG=OFF \
-            -DCMAKE_EXE_LINKER_FLAGS="${EXTRA_LIBS}"
+            -DCMAKE_CXX_LINK_EXECUTABLE="/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> ${EXTRA_LIBS} -lnx"
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
