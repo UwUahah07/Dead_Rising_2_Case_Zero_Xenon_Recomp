@@ -183,9 +183,6 @@ jobs:
       - name: Build XenonUtils for Switch
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
-          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
-          EXTRA_LIBS=$(/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static libavcodec libavutil libcurl sdl2 | tr '\n' ' ')
-          sed -i "s|-lnx"|${EXTRA_LIBS} -lnx"|g" "${DEPS_DIR}/switch-clang.cmake"
           cmake -G Ninja \
             -S "${DEPS_DIR}/XenonRecomp" \
             -B "${DEPS_DIR}/XenonRecomp/build-switch" \
@@ -202,8 +199,7 @@ jobs:
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
           /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
-          EXTRA_LIBS=$(/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static libavcodec libavutil libcurl sdl2 | tr '\n' ' ')
-          sed -i "s|-lnx"|${EXTRA_LIBS} -lnx"|g" "${DEPS_DIR}/switch-clang.cmake"
+          EXTRA_LIBS="$(/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static libavcodec libavutil libcurl sdl2 | tr '\n' ' ')"
           cmake -G Ninja \
             -S runtime \
             -B build-switch \
@@ -220,7 +216,8 @@ jobs:
             -DCZ_SDL2_PREFIX=/opt/devkitpro/portlibs/switch \
             -DCZ_XLIVE_OVERLAY=OFF \
             -DCMAKE_DL_LIBS="" \
-            -DCZ_SPLIT_DEBUG=OFF
+            -DCZ_SPLIT_DEBUG=OFF \
+            -DCMAKE_EXE_LINKER_FLAGS="${EXTRA_LIBS}"
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
