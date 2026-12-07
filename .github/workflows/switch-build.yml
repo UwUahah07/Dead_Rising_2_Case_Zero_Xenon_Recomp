@@ -184,6 +184,8 @@ jobs:
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
           /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
+          EXTRA_LIBS=$(/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static libavcodec libavutil libcurl sdl2 | tr '\n' ' ')
+          sed -i "s|-lnx"|${EXTRA_LIBS} -lnx"|g" "${DEPS_DIR}/switch-clang.cmake"
           cmake -G Ninja \
             -S "${DEPS_DIR}/XenonRecomp" \
             -B "${DEPS_DIR}/XenonRecomp/build-switch" \
@@ -200,6 +202,8 @@ jobs:
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
           /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
+          EXTRA_LIBS=$(/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static libavcodec libavutil libcurl sdl2 | tr '\n' ' ')
+          sed -i "s|-lnx"|${EXTRA_LIBS} -lnx"|g" "${DEPS_DIR}/switch-clang.cmake"
           cmake -G Ninja \
             -S runtime \
             -B build-switch \
@@ -220,6 +224,6 @@ jobs:
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
-            grep -E "cannot find|undefined reference|multiple definition|ld:" build.log | head -n 60
+            grep -E "cannot find|undefined reference|multiple definition" build.log | sed "s/.*undefined reference to /undef: /" | sort -u | head -n 60 || true
             exit 1
           fi
