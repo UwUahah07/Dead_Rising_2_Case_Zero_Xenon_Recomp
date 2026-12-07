@@ -60,8 +60,6 @@ jobs:
           python3 "${GITHUB_WORKSPACE}/tools/ci/patch_xlive_switch.py"
           cd ..
 
-          git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers
-
       - name: Patch XenonUtils memory_mapped_file for Switch
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
@@ -156,6 +154,11 @@ jobs:
       - name: Create Switch Clang toolchain
         run: |
           GCC_VER=$(aarch64-none-elf-gcc -dumpversion)
+          /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
+          [ -f /opt/devkitpro/portlibs/switch/lib/libdrm_nouveau.a ] || /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdrm_nouveau.a
+          EXTRA_LIBS="$(/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static vulkan libavcodec libavutil libcurl sdl2 2>/dev/null || /opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static libavcodec libavutil libcurl sdl2)"
+          EXTRA_LIBS="$(echo "$EXTRA_LIBS" | tr '\n' ' ')"
+
           cat << TC > ../deps/switch-clang.cmake
           set(CMAKE_SYSTEM_NAME Generic)
           set(CMAKE_SYSTEM_PROCESSOR aarch64)
@@ -163,14 +166,14 @@ jobs:
           set(CMAKE_CXX_COMPILER clang++-18)
           set(CMAKE_AR /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar)
           set(CMAKE_RANLIB /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ranlib)
+          set(CMAKE_DL_LIBS "")
 
           set(SWITCH_COMMON_FLAGS "--target=aarch64-none-elf --gcc-toolchain=/opt/devkitpro/devkitA64 --sysroot=/opt/devkitpro/devkitA64/aarch64-none-elf -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -D__SWITCH__ -DCLOCK_THREAD_CPUTIME_ID=CLOCK_MONOTONIC -Wno-invalid-constexpr -I/opt/devkitpro/libnx/include -I/opt/devkitpro/portlibs/switch/include")
           set(CMAKE_C_FLAGS_INIT "\${SWITCH_COMMON_FLAGS}")
           set(CMAKE_CXX_FLAGS_INIT "\${SWITCH_COMMON_FLAGS} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER} -isystem /opt/devkitpro/devkitA64/aarch64-none-elf/include/c++/${GCC_VER}/aarch64-none-elf")
 
-          set(CMAKE_DL_LIBS "")
-          set(CMAKE_CXX_LINK_EXECUTABLE "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> -lnx")
-          set(CMAKE_C_LINK_EXECUTABLE "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> -lnx")
+          set(CMAKE_CXX_LINK_EXECUTABLE "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> ${EXTRA_LIBS} -lnx")
+          set(CMAKE_C_LINK_EXECUTABLE "/opt/devkitpro/devkitA64/bin/aarch64-none-elf-gcc -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> ${EXTRA_LIBS} -lnx")
 
           set(CMAKE_FIND_ROOT_PATH /opt/devkitpro/portlibs/switch /opt/devkitpro/libnx /opt/devkitpro/devkitA64/aarch64-none-elf)
           set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
@@ -198,12 +201,6 @@ jobs:
         shell: bash
         run: |
           DEPS_DIR="$(cd ../deps && pwd)"
-                    /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdl.a
-          [ -f /opt/devkitpro/portlibs/switch/lib/libdrm_nouveau.a ] || /opt/devkitpro/devkitA64/bin/aarch64-none-elf-ar rcs /opt/devkitpro/portlibs/switch/lib/libdrm_nouveau.a
-          EXTRA_LIBS="$(/opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static vulkan libavcodec libavutil libcurl sdl2 2>/dev/null || /opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-pkg-config --libs --static libavcodec libavutil libcurl sdl2)"
-          EXTRA_LIBS="$(echo "$EXTRA_LIBS" | tr '
-' ' ')"
-          sed -i "s|<LINK_LIBRARIES> -lnx|<LINK_LIBRARIES> ${EXTRA_LIBS} -lnx|g" "${DEPS_DIR}/switch-clang.cmake"
           cmake -G Ninja \
             -S runtime \
             -B build-switch \
@@ -220,11 +217,18 @@ jobs:
             -DCZ_SDL2_PREFIX=/opt/devkitpro/portlibs/switch \
             -DCZ_XLIVE_OVERLAY=OFF \
             -DCMAKE_DL_LIBS="" \
-            -DCZ_SPLIT_DEBUG=OFF \
-            -DCMAKE_CXX_LINK_EXECUTABLE="/opt/devkitpro/devkitA64/bin/aarch64-none-elf-g++ -march=armv8-a+crc+crypto -mtune=cortex-a57 -fPIC -ftls-model=local-exec -specs=/opt/devkitpro/libnx/switch.specs -L/opt/devkitpro/portlibs/switch/lib -L/opt/devkitpro/libnx/lib <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES> ${EXTRA_LIBS} -lnx"
+            -DCZ_SPLIT_DEBUG=OFF
           set -o pipefail
           if ! cmake --build build-switch -j$(nproc) -- -k 0 2>&1 | tee build.log; then
             echo "=== ERROR SUMMARY ==="
-            (grep -E "cannot find|multiple definition" build.log; grep "undefined reference" build.log | sed "s/.*undefined reference to /undef: /" | sort -u) | head -n 60 || true
+            grep -E "cannot find|multiple definition|fatal error:|error:" build.log | head -n 30 || true
+            grep "undefined reference" build.log | sed "s/.*undefined reference to /undef: /" | sort -u | head -n 60 || true
             exit 1
           fi
+          elf2nro build-switch/cz_runtime build-switch/cz_runtime_stub.nro
+
+      - name: Upload stub NRO
+        uses: actions/upload-artifact@v4
+        with:
+          name: cz_runtime_stub
+          path: build-switch/cz_runtime_stub.nro
